@@ -3,7 +3,7 @@
 import { ArrowLeft, List, Type } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Menu, type MenuItem } from "@/components/ui/menu";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 
 type ReaderHeaderProps = {
   title: string;
@@ -25,6 +25,8 @@ export function ReaderHeader({
   onOpenDisplay,
   menuItems,
 }: ReaderHeaderProps): React.ReactElement {
+  const COPY = useCopy();
+
   return (
     <header
       className={`no-print fixed inset-x-0 top-0 z-40 border-b border-hairline bg-base-100 transition-transform duration-[var(--duration-base)] ease-[var(--ease-out-strong)] ${

@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 
 type WordmarkProps = {
   size?: "sm" | "md" | "lg";
@@ -14,6 +16,7 @@ const SIZE = {
 } as const;
 
 export function Wordmark({ size = "md", asLink = true, className = "" }: WordmarkProps) {
+  const COPY = useCopy();
   const content = (
     <span className={`font-semibold tracking-[-0.02em] ${SIZE[size]} ${className}`}>
       {COPY.wordmark}

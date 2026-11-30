@@ -4,6 +4,7 @@ import {
   forwardRef,
   useCallback,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -11,13 +12,13 @@ import {
   animate,
   motion,
   useMotionValue,
-  useReducedMotion,
   useTransform,
   type PanInfo,
 } from "framer-motion";
 import { ArticleCard } from "@/components/card/article-card";
 import { SwipeHint } from "@/components/deck/rubber-stamp";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
+import { EASE_OUT, useMotionEnabled } from "@/lib/motion";
 import type { Card, Theme } from "@/lib/types";
 
 const DISTANCE_THRESHOLD = 120;
@@ -34,16 +35,19 @@ type SwipeCardProps = {
   card: Card;
   theme: Theme;
   priority?: boolean;
+  /** False while another route is on screen; the deck stays mounted. */
+  active?: boolean;
   onAction: (direction: SwipeDirection) => void;
   onOpen: () => void;
   onHide: () => void;
 };
 
 export const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(function SwipeCard(
-  { card, theme, priority, onAction, onOpen, onHide },
+  { card, theme, priority, active = true, onAction, onOpen, onHide },
   ref,
 ) {
-  const reduceMotion = useReducedMotion();
+  const COPY = useCopy();
+  const reduceMotion = !useMotionEnabled();
   const x = useMotionValue(0);
   const opacity = useMotionValue(1);
   const busy = useRef(false);
@@ -51,6 +55,23 @@ export const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(function Sw
   const rotate = useTransform(x, [-280, 0, 280], [-8, 0, 8]);
   const skipOpacity = useTransform(x, [-160, -40], [1, 0]);
   const saveOpacity = useTransform(x, [40, 160], [0, 1]);
+
+  /**
+   * The card hands over to the reader: a paper surface grows out of the card
+   * until it fills the viewport, then the article crossfades in. The card
+   * itself is never scaled, so its text and images never distort and the move
+   * stays on the compositor.
+   */
+  const open = useCallback((): void => {
+    if (busy.current) return;
+    busy.current = true;
+    onOpen();
+  }, [onOpen]);
+
+  // The deck is hidden while a reader is open; a fresh visit starts unlocked.
+  useLayoutEffect(() => {
+    busy.current = false;
+  }, [active]);
 
   const fling = useCallback(
     (direction: SwipeDirection): void => {
@@ -67,7 +88,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(function Sw
 
       animate(x, direction === "save" ? 560 : -560, {
         duration: 0.28,
-        ease: [0.22, 1, 0.36, 1],
+        ease: EASE_OUT,
         onComplete: () => onAction(direction),
       });
     },
@@ -94,26 +115,29 @@ export const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(function Sw
   const handleTap = (): void => {
     if (busy.current) return;
     if (Math.abs(x.get()) > 6) return;
-    onOpen();
+    open();
   };
 
   return (
     <motion.div
+      data-open-source=""
       drag="x"
       dragElastic={0.6}
       dragConstraints={{ left: 0, right: 0 }}
       dragMomentum={false}
       onDragEnd={handleDragEnd}
       onTap={handleTap}
+      whileTap={reduceMotion ? undefined : { scale: 0.992 }}
       style={{ x, rotate, opacity, touchAction: "pan-y" }}
       className="absolute inset-0 cursor-grab outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
       role="group"
       aria-label={`${COPY.deck.labelKartu}: ${card.title}`}
+      aria-describedby="deck-petunjuk"
       tabIndex={0}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();
-          onOpen();
+          open();
         }
       }}
       onPointerDownCapture={(event: ReactPointerEvent) => {
@@ -125,7 +149,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, SwipeCardProps>(function Sw
         card={card}
         theme={theme}
         priority={priority}
-        onOpen={onOpen}
+        onOpen={open}
         onHide={onHide}
       />
 

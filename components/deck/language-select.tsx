@@ -1,11 +1,12 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { COPY } from "@/lib/copy";
-import { ALLOWED_LANGS, LANG_LABEL, isLang } from "@/lib/wikipedia";
+import { useCopy } from "@/lib/i18n";
+import { ALLOWED_LANGS, LANG_FLAG, LANG_LABEL, isLang } from "@/lib/wikipedia";
 import { updateSettings, useSettings } from "@/lib/store";
 
 export function LanguageSelect(): React.ReactElement {
+  const COPY = useCopy();
   const { lang } = useSettings();
 
   return (
@@ -20,7 +21,7 @@ export function LanguageSelect(): React.ReactElement {
       >
         {ALLOWED_LANGS.map((code) => (
           <option key={code} value={code}>
-            {LANG_LABEL[code]}
+            {LANG_FLAG[code]} {LANG_LABEL[code]}
           </option>
         ))}
       </select>

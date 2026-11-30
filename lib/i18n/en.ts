@@ -14,7 +14,6 @@ export const COPY = {
   nav: {
     jelajah: "Explore",
     koleksi: "Collection",
-    cari: "Search",
     pengaturan: "Settings",
     utama: "Main navigation",
     utamaLebar: "Main navigation, wide screen",
@@ -110,6 +109,8 @@ export const COPY = {
     diubah: (tanggal: string) => `Updated ${tanggal}`,
     bukaSemua: "Show all",
     tutupSemua: "Hide all",
+    bukaBagian: (judul: string) => `Show section “${judul}”`,
+    tutupBagian: (judul: string) => `Hide section “${judul}”`,
     lanjutBaca: (bagian: string) => `Continue from "${bagian}"`,
     lanjutBacaPesan: "You stopped at this section last time.",
     lanjutkan: "Continue",
@@ -177,25 +178,6 @@ export const COPY = {
     perbesarGambar: "Enlarge image",
   },
 
-  cari: {
-    judul: "Search",
-    subjudul: "Search Wikipedia in four languages.",
-    label: "Keywords",
-    placeholder: "e.g.: coffee, wayang, mountain",
-    tombol: "Search",
-    kosongAwalJudul: "Start with a single word.",
-    kosongAwalPesan: "Enter a title or topic, then wait a moment.",
-    kosongJudul: "Nothing matches.",
-    kosongPesan: "Try a more general keyword, or alternative spelling.",
-    hasilUntuk: (q: string) => `Results for "${q}"`,
-    jumlahHasil: (n: number) => `${n} articles`,
-    bersihkan: "Clear search",
-    memuat: "Searching…",
-    gagal: "Search stopped.",
-    gagalPesan: "Wikipedia connection is slow. Try again shortly.",
-    buka: "Read article",
-  },
-
   pengaturan: {
     judul: "Settings",
     subjudul: "Adjust how you read, not what's in it.",
@@ -206,6 +188,10 @@ export const COPY = {
     aksesibilitas: "Motion & accessibility",
     data: "Data",
     tentang: "About",
+    bahasaBagian: "Language",
+    bahasaBagianBantuan: "The interface and the Wikipedia you read.",
+    situs: "App language",
+    situsBantuan: "Changes menus, labels, and help text.",
 
     tema: "Theme",
     temaBantuan: "Follow system, or choose an atmosphere.",
@@ -230,7 +216,7 @@ export const COPY = {
     } as Record<number, string>,
 
     bahasa: "Article language",
-    bahasaBantuan: "Used for random cards and search.",
+    bahasaBantuan: "Used for random cards.",
     hanyaBergambar: "Only illustrated articles",
     hanyaBergambarBantuan:
       "Cards without images remain available when this option is off.",
@@ -258,6 +244,8 @@ export const COPY = {
     } as Record<string, string>,
     kontras: "High contrast",
     kontrasBantuan: "Using High contrast theme: black, white, and dark blue.",
+    animasi: "Animation",
+    animasiBantuan: "Turn off for a still, motion-free experience.",
     targetSentuh: "Touch target size",
     targetSentuhBantuan: "Larger targets increase button height.",
     targetNama: {
@@ -265,21 +253,6 @@ export const COPY = {
       besar: "Large",
     } as Record<string, string>,
 
-    ekspor: "Export data",
-    eksporBantuan: "Collection and settings as a JSON file.",
-    eksporTombol: "Download JSON",
-    eksporSelesai: "Export file downloaded",
-    impor: "Import data",
-    imporBantuan: "Merge or replace collection and settings from a file.",
-    imporTombol: "Choose file",
-    imporJudul: "Import data",
-    imporPratinjau: (n: number) => `File contains ${n} articles.`,
-    imporGabung: "Merge",
-    imporTimpa: "Replace",
-    imporSelesai: "Data imported",
-    imporGagal: "File could not be read.",
-    imporGagalPesan: "Make sure the JSON file was exported from Wikinder.",
-    imporTerlaluBesar: "File too large. Maximum 2 MB.",
     hapusRiwayat: "Clear history",
     hapusRiwayatBantuan: (n: number) => `${n} articles viewed.`,
     hapusKoleksi: "Clear collection",
@@ -303,6 +276,88 @@ export const COPY = {
     pintasan: "Keyboard shortcuts",
   },
 
+  onboarding: {
+    label: "Welcome to Wikinder",
+    skip: "Skip",
+    lewatiTur: "Skip tour",
+    kembali: "Back",
+    lanjut: "Continue",
+    mulai: "Start exploring",
+    langkah: (n: number, total: number) => `Step ${n} of ${total}`,
+    masuk: {
+      judul: "Wikipedia, one card at a time.",
+      pesan:
+        "Pick a language for the app and for the articles you want to explore. You can change both later.",
+      situs: "App language",
+      artikel: "Wikipedia articles",
+    },
+    tur: {
+      judul: "A quick tour",
+      pesan:
+        "Each move plays once, then the next one starts. Tap a step to watch it again.",
+      petunjukLangkah: "Replay a step",
+      sentuh: {
+        label: "Touch",
+        judul: "On a phone or tablet",
+        pil: {
+          kanan: "Swipe right",
+          kiri: "Swipe left",
+          ketuk: "Tap",
+        },
+        geserKanan: {
+          judul: "Swipe right to save",
+          pesan:
+            "Drag the card right until the Save stamp shows, then let go. It flies into your Collection.",
+        },
+        geserKiri: {
+          judul: "Swipe left to skip",
+          pesan:
+            "Drag left and release to pass. Undo always brings the card back.",
+        },
+        ketuk: {
+          judul: "Tap to read the whole article",
+          pesan:
+            "The card grows into the full article. The back arrow returns you to the same card.",
+        },
+        tombol: {
+          judul: "The buttons work too",
+          pesan: "Save, Skip, and Read are always at the bottom of the screen.",
+        },
+      },
+      komputer: {
+        label: "Mouse & keyboard",
+        judul: "On a computer",
+        pil: {
+          klik: "Click",
+          panah: "Arrow keys",
+          urungkan: "Undo",
+        },
+        klik: {
+          judul: "Click to read",
+          pesan:
+            "Click anywhere on the card, or press Enter, and it opens into the full article.",
+        },
+        panah: {
+          judul: "One key per action",
+          pesan: "→ saves, ← skips, ↑ opens the article. Z brings the last card back.",
+        },
+        urungkan: {
+          judul: "Undo any move",
+          pesan: "Press Z or click Undo. The card returns exactly where it was.",
+        },
+        tombol: {
+          judul: "The buttons work too",
+          pesan: "Save, Skip, and Read are one click away at the bottom.",
+        },
+      },
+    },
+    siap: {
+      judul: "You're all set.",
+      pesan:
+        "Saved articles wait in Collection. Language, theme, and reading settings live in Settings.",
+    },
+  },
+
   error: {
     judul: "This page could not be opened.",
     pesan: "Wikipedia did not respond fully. Try again, or go back to Explore.",
@@ -315,32 +370,10 @@ export const COPY = {
 } as const;
 
 /** Language tag for the interface (uiLang). */
-export type UiLang = "en" | "id" | "jv" | "su";
+export type UiLang = "en" | "id";
 
 /** Allowlisted Wikipedia article languages. */
-export type ArticleLang =
-  | "en"
-  | "id"
-  | "jv"
-  | "su"
-  | "ms"
-  | "es"
-  | "fr"
-  | "de"
-  | "pt"
-  | "it"
-  | "nl"
-  | "ru"
-  | "uk"
-  | "tr"
-  | "ar"
-  | "hi"
-  | "ja"
-  | "ko"
-  | "zh"
-  | "vi"
-  | "pl"
-  | "sv";
+export type ArticleLang = "en" | "id";
 
 /** Full copy type. */
 export type Copy = typeof COPY;

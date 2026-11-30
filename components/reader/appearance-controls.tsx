@@ -2,7 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { Segmented } from "@/components/ui/segmented";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { readerStyle } from "@/lib/reader-style";
 import { resetSettings, updateSettings, useSettings } from "@/lib/store";
 import {
@@ -35,6 +35,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
  * page so the two can never drift apart.
  */
 export function AppearanceControls({ showPreview = true }: { showPreview?: boolean }) {
+  const COPY = useCopy();
   const settings = useSettings();
 
   const themeOptions: { value: ThemeChoice; label: string }[] = [

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 
 type SheetProps = {
   open: boolean;
@@ -27,6 +27,7 @@ export function Sheet({
   footer,
   size = "default",
 }: SheetProps): React.ReactElement {
+  const COPY = useCopy();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

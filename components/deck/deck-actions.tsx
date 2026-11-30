@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpen, Bookmark, Undo2, X } from "lucide-react";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 
 type DeckActionsProps = {
   canUndo: boolean;
@@ -35,10 +35,10 @@ function ActionButton({
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
-      className="flex min-w-16 flex-col items-center gap-1.5 disabled:opacity-40"
+      className="flex min-w-16 flex-col items-center gap-1.5 transition-transform duration-200 ease-out active:scale-95 disabled:opacity-40"
     >
       <span
-        className={`flex items-center justify-center rounded-[var(--radius-box)] transition-colors duration-[var(--duration-fast)] ${
+        className={`flex items-center justify-center rounded-[var(--radius-box)] transition-[background-color,transform] duration-200 ease-out ${
           primary
             ? "size-16 bg-primary text-primary-content hover:bg-primary/88"
             : "size-14 border border-hairline bg-base-200 text-base-content hover:bg-base-300"
@@ -61,6 +61,8 @@ export function DeckActions({
   onRead,
   onUndo,
 }: DeckActionsProps): React.ReactElement {
+  const COPY = useCopy();
+
   return (
     <div className="shrink-0 px-4 pb-3 pt-1">
       <div className="mb-1 flex min-h-11 items-center justify-between">

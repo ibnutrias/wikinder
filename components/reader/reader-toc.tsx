@@ -1,7 +1,7 @@
 "use client";
 
 import { Sheet } from "@/components/ui/sheet";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import type { ArticleSection } from "@/lib/article";
 
 type TocListProps = {
@@ -42,6 +42,8 @@ type TocSheetProps = Omit<TocListProps, "variant"> & {
 };
 
 export function TocSheet({ open, onClose, sections, activeId, onSelect }: TocSheetProps) {
+  const COPY = useCopy();
+
   return (
     <Sheet open={open} onClose={onClose} title={COPY.reader.daftarIsi}>
       {sections.length === 0 ? (
@@ -59,6 +61,8 @@ export function TocSheet({ open, onClose, sections, activeId, onSelect }: TocShe
 }
 
 export function TocRail(props: Omit<TocListProps, "variant">) {
+  const COPY = useCopy();
+
   return (
     <nav aria-label={COPY.reader.daftarIsi} className="sticky top-20">
       <p className="t-12 font-semibold text-muted">{COPY.reader.daftarIsi}</p>

@@ -41,13 +41,13 @@ export function SwitchRow({
         aria-describedby={description ? descriptionId : undefined}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-[var(--duration-fast)] disabled:opacity-50 ${
+        className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-[var(--duration-base)] disabled:opacity-50 ${
           checked ? "border-primary bg-primary" : "border-hairline bg-base-300"
         }`}
       >
         <span
           aria-hidden="true"
-          className={`absolute top-0.5 size-5 rounded-full bg-base-100 transition-transform duration-[var(--duration-fast)] ${
+          className={`absolute top-0.5 size-5 rounded-full bg-base-100 transition-transform duration-[var(--duration-base)] ease-[var(--ease-out-strong)] ${
             checked ? "left-0.5 translate-x-5" : "left-0.5"
           }`}
         />

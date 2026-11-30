@@ -3,15 +3,25 @@
 import { ListRow } from "@/components/ui/list-row";
 import { Segmented } from "@/components/ui/segmented";
 import { SwitchRow } from "@/components/ui/switch-row";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
+import { useMotionEnabled } from "@/lib/motion";
 import { updateSettings, useSettings } from "@/lib/store";
 import { MOTION_PREFERENCES, TOUCH_TARGETS, type MotionPreference, type TouchTarget } from "@/lib/types";
 
 export function AccessibilitySection() {
+  const COPY = useCopy();
   const settings = useSettings();
+  const motionOn = useMotionEnabled();
 
   return (
     <div>
+      <SwitchRow
+        label={COPY.pengaturan.animasi}
+        description={COPY.pengaturan.animasiBantuan}
+        checked={motionOn}
+        onChange={(checked) => updateSettings({ motion: checked ? "full" : "reduce" })}
+      />
+
       <ListRow label={COPY.pengaturan.gerak} description={COPY.pengaturan.gerakBantuan} align="start">
         <Segmented
           label={COPY.pengaturan.gerak}

@@ -4,10 +4,9 @@ import { useSyncExternalStore } from "react";
 import { ListRow } from "@/components/ui/list-row";
 import { Segmented } from "@/components/ui/segmented";
 import { SwitchRow } from "@/components/ui/switch-row";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { updateSettings, useSettings } from "@/lib/store";
 import { showToast } from "@/lib/toast";
-import { ALLOWED_LANGS, LANG_LABEL, isLang } from "@/lib/wikipedia";
 import { SESSION_LENGTHS, type SessionLength } from "@/lib/types";
 
 function subscribeToNothing(): () => void {
@@ -15,6 +14,7 @@ function subscribeToNothing(): () => void {
 }
 
 export function ExploreSection() {
+  const COPY = useCopy();
   const settings = useSettings();
   const hapticsSupported = useSyncExternalStore(
     subscribeToNothing,
@@ -24,17 +24,6 @@ export function ExploreSection() {
 
   return (
     <div>
-      <ListRow label={COPY.pengaturan.bahasa} description={COPY.pengaturan.bahasaBantuan} align="start">
-        <Segmented
-          label={COPY.pengaturan.bahasa}
-          value={settings.lang}
-          onChange={(value) => {
-            if (isLang(value)) updateSettings({ lang: value });
-          }}
-          options={ALLOWED_LANGS.map((code) => ({ value: code, label: LANG_LABEL[code] ?? code }))}
-        />
-      </ListRow>
-
       <SwitchRow
         label={COPY.pengaturan.hanyaBergambar}
         description={COPY.pengaturan.hanyaBergambarBantuan}

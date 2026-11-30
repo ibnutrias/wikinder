@@ -14,7 +14,6 @@ export const COPY = {
   nav: {
     jelajah: "Jelajah",
     koleksi: "Koleksi",
-    cari: "Cari",
     pengaturan: "Pengaturan",
     utama: "Navigasi utama",
     utamaLebar: "Navigasi utama, layar lebar",
@@ -110,6 +109,8 @@ export const COPY = {
     diubah: (tanggal: string) => `Diubah ${tanggal}`,
     bukaSemua: "Buka semua",
     tutupSemua: "Tutup semua",
+    bukaBagian: (judul: string) => `Buka bagian “${judul}”`,
+    tutupBagian: (judul: string) => `Tutup bagian “${judul}”`,
     lanjutBaca: (bagian: string) => `Lanjutkan dari "${bagian}"`,
     lanjutBacaPesan: "Kamu berhenti di bagian ini terakhir kali.",
     lanjutkan: "Lanjutkan",
@@ -177,25 +178,6 @@ export const COPY = {
     perbesarGambar: "Perbesar gambar",
   },
 
-  cari: {
-    judul: "Cari",
-    subjudul: "Telusuri Wikipedia dalam empat bahasa.",
-    label: "Kata kunci",
-    placeholder: "Misalnya: kopi, wayang, gunung",
-    tombol: "Cari",
-    kosongAwalJudul: "Mulai dari satu kata.",
-    kosongAwalPesan: "Ketik judul atau topik, lalu tunggu sejenak.",
-    kosongJudul: "Tidak ada yang cocok.",
-    kosongPesan: "Coba kata yang lebih umum, atau ejaan lain.",
-    hasilUntuk: (q: string) => `Hasil untuk "${q}"`,
-    jumlahHasil: (n: number) => `${n} artikel`,
-    bersihkan: "Bersihkan pencarian",
-    memuat: "Mencari…",
-    gagal: "Pencarian terhenti.",
-    gagalPesan: "Koneksi ke Wikipedia sedang lambat. Coba lagi sebentar.",
-    buka: "Baca artikel",
-  },
-
   pengaturan: {
     judul: "Pengaturan",
     subjudul: "Sesuaikan cara membaca, bukan isinya.",
@@ -206,9 +188,13 @@ export const COPY = {
     aksesibilitas: "Gerak dan aksesibilitas",
     data: "Data",
     tentang: "Tentang",
+    bahasaBagian: "Bahasa",
+    bahasaBagianBantuan: "Tampilan aplikasi dan Wikipedia yang kamu baca.",
+    situs: "Bahasa aplikasi",
+    situsBantuan: "Mengubah menu, label, dan teks bantuan.",
 
     tema: "Tema",
-    temaBantuan: "Ikuti sistem, atau pilih one suasana.",
+    temaBantuan: "Ikuti sistem, atau pilih satu suasana.",
     temaNama: {
       system: "Sistem",
       terang: "Terang",
@@ -230,7 +216,7 @@ export const COPY = {
     } as Record<number, string>,
 
     bahasa: "Bahasa artikel",
-    bahasaBantuan: "Dipakai untuk kartu acak dan pencarian.",
+    bahasaBantuan: "Dipakai untuk kartu acak.",
     hanyaBergambar: "Hanya artikel bergambar",
     hanyaBergambarBantuan:
       "Kartu tanpa gambar tetap tersedia bila opsi ini mati.",
@@ -258,6 +244,8 @@ export const COPY = {
     } as Record<string, string>,
     kontras: "Kontras tinggi",
     kontrasBantuan: "Memakai tema Kontras: hitam, putih, dan biru tua.",
+    animasi: "Animasi",
+    animasiBantuan: "Matikan untuk pengalaman tanpa gerak.",
     targetSentuh: "Ukuran target sentuh",
     targetSentuhBantuan: "Target besar menambah tinggi tombol.",
     targetNama: {
@@ -265,21 +253,6 @@ export const COPY = {
       besar: "Besar",
     } as Record<string, string>,
 
-    ekspor: "Ekspor data",
-    eksporBantuan: "Koleksi dan pengaturan sebagai berkas JSON.",
-    eksporTombol: "Unduh JSON",
-    eksporSelesai: "Berkas ekspor diunduh",
-    impor: "Impor data",
-    imporBantuan: "Gabungkan atau ganti koleksi dan pengaturan dari berkas.",
-    imporTombol: "Pilih berkas",
-    imporJudul: "Impor data",
-    imporPratinjau: (n: number) => `Berkas berisi ${n} artikel.`,
-    imporGabung: "Gabungkan",
-    imporTimpa: "Timpa",
-    imporSelesai: "Data diimpor",
-    imporGagal: "Berkas tidak bisa dibaca.",
-    imporGagalPesan: "Pastikan berkas JSON diekspor dari Wikinder.",
-    imporTerlaluBesar: "Berkas terlalu besar. Maksimum 2 MB.",
     hapusRiwayat: "Hapus riwayat artikel",
     hapusRiwayatBantuan: (n: number) => `${n} artikel pernah dilihat.`,
     hapusKoleksi: "Hapus koleksi",
@@ -303,6 +276,88 @@ export const COPY = {
     pintasan: "Pintasan keyboard",
   },
 
+  onboarding: {
+    label: "Selamat datang di Wikinder",
+    skip: "Lewati",
+    lewatiTur: "Lewati tur",
+    kembali: "Kembali",
+    lanjut: "Lanjutkan",
+    mulai: "Mulai jelajah",
+    langkah: (n: number, total: number) => `Langkah ${n} dari ${total}`,
+    masuk: {
+      judul: "Wikipedia, satu kartu setiap kali.",
+      pesan:
+        "Pilih bahasa untuk aplikasi dan artikel yang ingin kamu jelajahi. Keduanya bisa diubah nanti.",
+      situs: "Bahasa aplikasi",
+      artikel: "Artikel Wikipedia",
+    },
+    tur: {
+      judul: "Tur singkat",
+      pesan:
+        "Setiap gerakan diputar sebentar, lalu berlanjut ke gerakan berikutnya. Ketuk langkah untuk melihatnya lagi.",
+      petunjukLangkah: "Putar ulang langkah",
+      sentuh: {
+        label: "Sentuh",
+        judul: "Di ponsel atau tablet",
+        pil: {
+          kanan: "Geser kanan",
+          kiri: "Geser kiri",
+          ketuk: "Ketuk",
+        },
+        geserKanan: {
+          judul: "Geser kanan untuk menyimpan",
+          pesan:
+            "Tarik kartu ke kanan sampai cap Simpan muncul, lalu lepaskan. Kartu masuk ke Koleksi.",
+        },
+        geserKiri: {
+          judul: "Geser kiri untuk melewati",
+          pesan:
+            "Tarik ke kiri lalu lepaskan untuk melewati. Urungkan selalu bisa mengembalikan kartu.",
+        },
+        ketuk: {
+          judul: "Ketuk untuk membaca artikel lengkap",
+          pesan:
+            "Kartu membesar menjadi artikel penuh. Panah kembali membawamu ke kartu yang sama.",
+        },
+        tombol: {
+          judul: "Tombol juga bisa dipakai",
+          pesan: "Simpan, Lewati, dan Baca selalu ada di bawah layar.",
+        },
+      },
+      komputer: {
+        label: "Mouse & keyboard",
+        judul: "Di komputer",
+        pil: {
+          klik: "Klik",
+          panah: "Tombol panah",
+          urungkan: "Urungkan",
+        },
+        klik: {
+          judul: "Klik untuk membaca",
+          pesan:
+            "Klik di mana saja pada kartu, atau tekan Enter, untuk membuka artikel penuh.",
+        },
+        panah: {
+          judul: "Satu tombol untuk satu aksi",
+          pesan: "→ menyimpan, ← melewati, ↑ membaca. Z mengembalikan kartu terakhir.",
+        },
+        urungkan: {
+          judul: "Urungkan aksi apa pun",
+          pesan: "Tekan Z atau klik Urungkan. Kartu kembali tepat ke posisinya.",
+        },
+        tombol: {
+          judul: "Tombol juga bisa diklik",
+          pesan: "Simpan, Lewati, dan Baca cukup satu klik di bagian bawah.",
+        },
+      },
+    },
+    siap: {
+      judul: "Semua siap.",
+      pesan:
+        "Artikel tersimpan menunggu di Koleksi. Bahasa, tema, dan pengaturan membaca ada di Pengaturan.",
+    },
+  },
+
   error: {
     judul: "Halaman ini tidak bisa dibuka.",
     pesan: "Wikipedia tidak menjawab dengan lengkap. Coba lagi, atau kembali ke Jelajah.",
@@ -315,10 +370,10 @@ export const COPY = {
 } as const;
 
 /** Language tag for the interface (uiLang). */
-export type UiLang = "en" | "id" | "jv" | "su";
+export type UiLang = "en" | "id";
 
 /** Allowlisted Wikipedia article languages. */
-export type ArticleLang = "en" | "id" | "jv" | "su" | "ms" | "es" | "fr" | "de" | "pt" | "it" | "nl" | "ru" | "uk" | "tr" | "ar" | "hi" | "ja" | "ko" | "zh" | "vi" | "pl" | "sv";
+export type ArticleLang = "en" | "id";
 
 /** Full copy type. */
 export type Copy = typeof COPY;

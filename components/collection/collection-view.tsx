@@ -5,7 +5,7 @@ import { CollectionCard } from "@/components/collection/collection-card";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/states";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import {
   removeCard,
   setCardStatus,
@@ -19,6 +19,7 @@ import type { CollectionItem, CollectionStatus } from "@/lib/types";
 type Tab = CollectionStatus;
 
 export function CollectionView(): React.ReactElement {
+  const COPY = useCopy();
   const collection = useCollection();
   const hydrated = useHydrated();
   const theme = useResolvedTheme();

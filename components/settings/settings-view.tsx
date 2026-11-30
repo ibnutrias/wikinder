@@ -4,27 +4,31 @@ import { AccessibilitySection } from "@/components/settings/accessibility-sectio
 import { AboutSection } from "@/components/settings/about-section";
 import { DataSection } from "@/components/settings/data-section";
 import { ExploreSection } from "@/components/settings/explore-section";
+import { LanguageSection } from "@/components/settings/language-section";
 import { ReadingSection } from "@/components/settings/reading-section";
 import { SettingGroup } from "@/components/settings/section";
 import { AppearanceControls } from "@/components/reader/appearance-controls";
 import { PageHeader } from "@/components/ui/page-header";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { updateSettings, useSettings } from "@/lib/store";
 import { useScrollSpy } from "@/lib/use-scroll-spy";
 import { DEFAULT_SETTINGS } from "@/lib/types";
 
-const SECTIONS = [
-  { id: "tampilan", label: COPY.pengaturan.tampilan },
-  { id: "jelajah", label: COPY.pengaturan.jelajah },
-  { id: "membaca", label: COPY.pengaturan.membaca },
-  { id: "aksesibilitas", label: COPY.pengaturan.aksesibilitas },
-  { id: "data", label: COPY.pengaturan.data },
-  { id: "tentang", label: COPY.pengaturan.tentang },
-] as const;
-
 export function SettingsView(): React.ReactElement {
+  const COPY = useCopy();
   const settings = useSettings();
-  const activeId = useScrollSpy(SECTIONS.map((section) => section.id));
+
+  const sections = [
+    { id: "tampilan", label: COPY.pengaturan.tampilan },
+    { id: "bahasa", label: COPY.pengaturan.bahasaBagian },
+    { id: "jelajah", label: COPY.pengaturan.jelajah },
+    { id: "membaca", label: COPY.pengaturan.membaca },
+    { id: "aksesibilitas", label: COPY.pengaturan.aksesibilitas },
+    { id: "data", label: COPY.pengaturan.data },
+    { id: "tentang", label: COPY.pengaturan.tentang },
+  ];
+
+  const activeId = useScrollSpy(sections.map((section) => section.id));
 
   const goTo = (id: string): void => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -39,7 +43,7 @@ export function SettingsView(): React.ReactElement {
           <div className="sticky top-6">
             <p className="t-12 font-semibold text-muted">{COPY.pengaturan.indeks}</p>
             <ul className="mt-2 space-y-0.5">
-              {SECTIONS.map((section) => {
+              {sections.map((section) => {
                 const active = activeId === section.id;
                 return (
                   <li key={section.id}>
@@ -68,12 +72,26 @@ export function SettingsView(): React.ReactElement {
           </SettingGroup>
 
           <SettingGroup
+            id="bahasa"
+            title={COPY.pengaturan.bahasaBagian}
+            description={COPY.pengaturan.bahasaBagianBantuan}
+            resetLabel={COPY.reader.kembalikan}
+            onReset={() =>
+              updateSettings({
+                uiLang: DEFAULT_SETTINGS.uiLang,
+                lang: DEFAULT_SETTINGS.lang,
+              })
+            }
+          >
+            <LanguageSection />
+          </SettingGroup>
+
+          <SettingGroup
             id="jelajah"
             title={COPY.pengaturan.jelajah}
             resetLabel={COPY.reader.kembalikan}
             onReset={() =>
               updateSettings({
-                lang: DEFAULT_SETTINGS.lang,
                 imageOnly: DEFAULT_SETTINGS.imageOnly,
                 sessionLength: DEFAULT_SETTINGS.sessionLength,
                 haptics: DEFAULT_SETTINGS.haptics,

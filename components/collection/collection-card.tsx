@@ -6,7 +6,7 @@ import { useState } from "react";
 import { BookmarkCheck, Trash2 } from "lucide-react";
 import { TypographicCover } from "@/components/card/typographic-cover";
 import { Menu, type MenuItem } from "@/components/ui/menu";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { formatSavedDate } from "@/lib/format";
 import type { CollectionItem, Theme } from "@/lib/types";
 
@@ -23,6 +23,7 @@ export function CollectionCard({
   onToggleStatus,
   onRemove,
 }: CollectionCardProps): React.ReactElement {
+  const COPY = useCopy();
   const { card, status, savedAt } = item;
   const [imageFailed, setImageFailed] = useState(false);
 

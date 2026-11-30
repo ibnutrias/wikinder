@@ -1,19 +1,21 @@
 import type { Card, ArticleLang } from "./types";
 
-export const ALLOWED_LANGS = ["id", "en", "jv", "su"] as const;
+export const ALLOWED_LANGS = ["id", "en"] as const;
 
 export const LANG_LABEL: Partial<Record<ArticleLang, string>> = {
   id: "Indonesia",
-  en: "Inggris",
-  jv: "Jawa",
-  su: "Sunda",
+  en: "English",
+};
+
+/** Flag emoji for language pickers. Purely decorative, always aria-hidden. */
+export const LANG_FLAG: Partial<Record<ArticleLang, string>> = {
+  id: "\u{1F1EE}\u{1F1E9}",
+  en: "\u{1F1EC}\u{1F1E7}",
 };
 
 const WIKI_HOST: Partial<Record<ArticleLang, string>> = {
   id: "id.wikipedia.org",
   en: "en.wikipedia.org",
-  jv: "jv.wikipedia.org",
-  su: "su.wikipedia.org",
 };
 
 /** Shortest extract that still reads like a summary rather than a stub. */
@@ -67,15 +69,6 @@ export function randomCardsPath(): string {
   params.set("generator", "random");
   params.set("grnnamespace", "0");
   params.set("grnlimit", String(BATCH_SIZE));
-  return `/w/api.php?${params.toString()}`;
-}
-
-export function searchPath(lang: ArticleLang, query: string): string {
-  const params = cardProps(baseParams());
-  params.set("generator", "search");
-  params.set("gsrsearch", query);
-  params.set("gsrlimit", String(BATCH_SIZE));
-  params.set("gsrnamespace", "0");
   return `/w/api.php?${params.toString()}`;
 }
 

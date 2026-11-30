@@ -35,6 +35,8 @@ export const SESSION_LENGTHS = [5, 10, 15, 20] as const;
 export type SessionLength = (typeof SESSION_LENGTHS)[number];
 
 export type Settings = {
+  uiLang: UiLang;
+  onboarded: boolean;
   theme: ThemeChoice;
   textSize: TextSize;
   fontChoice: FontChoice;
@@ -54,12 +56,14 @@ export type Settings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
+  uiLang: "id",
+  onboarded: false,
   theme: "system",
   textSize: 1,
   fontChoice: "serif",
   lineHeight: 1.65,
   measure: "normal",
-  lang: "en",
+  lang: "id",
   imageOnly: false,
   sessionLength: 10,
   haptics: true,

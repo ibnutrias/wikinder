@@ -3,7 +3,12 @@ import type { Metadata, Viewport } from "next";
 import { Newsreader, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
+import { DocumentTitle } from "@/components/document-title";
+import { ExploreShell } from "@/components/deck/explore-shell";
 import { BottomTabs, SideRail } from "@/components/nav";
+import { Onboarding } from "@/components/onboarding/onboarding";
+import { PageTransition } from "@/components/page-transition";
+import { SkipLink } from "@/components/skip-link";
 import { StoreBridge } from "@/components/store-bridge";
 import { ToastViewport } from "@/components/ui/toast";
 import { COPY } from "@/lib/copy";
@@ -60,14 +65,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-base-100 text-base-content antialiased">
-        <a
-          href="#konten"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-selector)] focus:bg-primary focus:px-4 focus:py-3 focus:t-14 focus:font-semibold focus:text-primary-content"
-        >
-          {COPY.skipToContent}
-        </a>
+        <SkipLink />
 
         <StoreBridge />
+        <Suspense fallback={null}>
+          <DocumentTitle />
+        </Suspense>
+        <Onboarding />
         <Suspense fallback={null}>
           <SideRail />
         </Suspense>
@@ -77,7 +81,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             id="konten"
             className="min-h-dvh pb-[calc(4.5rem_+_env(safe-area-inset-bottom))] md:pb-0"
           >
-            {children}
+            {/* `usePathname` inside the deck is request-time data, so it needs a
+                boundary on routes whose params are not known at build time. */}
+            <Suspense fallback={null}>
+              <ExploreShell />
+            </Suspense>
+            <Suspense fallback={null}>
+              <PageTransition>{children}</PageTransition>
+            </Suspense>
           </main>
         </div>
 

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArticleCard } from "@/components/card/article-card";
 import { SwipeCard, type SwipeCardHandle } from "@/components/deck/swipe-card";
+import { SPRING_SOFT, useMotionEnabled } from "@/lib/motion";
 import type { Card, Theme } from "@/lib/types";
 import type { SwipeDirection } from "@/components/deck/swipe-card";
 import type { RefObject } from "react";
@@ -11,6 +12,7 @@ type CardStackProps = {
   cards: Card[];
   theme: Theme;
   topRef: RefObject<SwipeCardHandle | null>;
+  active?: boolean;
   onAction: (direction: SwipeDirection) => void;
   onOpen: () => void;
   onHide: () => void;
@@ -26,10 +28,13 @@ export function CardStack({
   cards,
   theme,
   topRef,
+  active = true,
   onAction,
   onOpen,
   onHide,
 }: CardStackProps): React.ReactElement {
+  const motionOn = useMotionEnabled();
+
   return (
     <div className="relative h-full w-full">
       {cards.map((card, index) => {
@@ -38,9 +43,13 @@ export function CardStack({
         return (
           <motion.div
             key={card.pageId}
-            initial={false}
+            initial={
+              motionOn
+                ? { opacity: 0, scale: rest.scale - 0.03, y: rest.y + 10 }
+                : false
+            }
             animate={{ scale: rest.scale, y: rest.y, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 340, damping: 34 }}
+            transition={motionOn ? SPRING_SOFT : { duration: 0 }}
             style={{ zIndex: 10 - index }}
             className="absolute inset-0"
             aria-hidden={isTop ? undefined : true}
@@ -51,6 +60,7 @@ export function CardStack({
                 card={card}
                 theme={theme}
                 priority
+                active={active}
                 onAction={onAction}
                 onOpen={onOpen}
                 onHide={onHide}

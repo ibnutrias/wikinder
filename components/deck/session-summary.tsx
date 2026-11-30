@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import type { SessionCounts } from "@/components/deck/session-provider";
 
 type SessionSummaryProps = {
@@ -10,6 +10,8 @@ type SessionSummaryProps = {
 };
 
 export function SessionSummary({ counts, onRestart }: SessionSummaryProps): React.ReactElement {
+  const COPY = useCopy();
+
   return (
     <div className="flex h-full flex-col justify-center py-6">
       <div className="rounded-[var(--radius-box)] bg-base-200 p-6 shadow-float sm:p-8">

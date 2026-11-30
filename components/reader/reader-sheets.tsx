@@ -7,7 +7,7 @@ import { AppearanceControls } from "@/components/reader/appearance-controls";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { copyText } from "@/lib/clipboard";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { showToast } from "@/lib/toast";
 import type { FullArticle } from "@/lib/wikipedia";
 
@@ -18,6 +18,8 @@ export function DisplaySheet({
   open: boolean;
   onClose: () => void;
 }) {
+  const COPY = useCopy();
+
   return (
     <Sheet open={open} onClose={onClose} title={COPY.reader.tampilan}>
       <AppearanceControls />
@@ -36,6 +38,7 @@ export function CiteSheet({
   article: FullArticle;
   langLabel: string;
 }) {
+  const COPY = useCopy();
   const host = new URL(article.url).host;
   const base = {
     title: article.title,
@@ -95,6 +98,8 @@ export function HighlightsSheet({
   entries: HighlightEntry[];
   onRemove: (key: string) => void;
 }) {
+  const COPY = useCopy();
+
   return (
     <Sheet open={open} onClose={onClose} title={COPY.reader.sorotan}>
       {entries.length === 0 ? (
@@ -128,6 +133,8 @@ export function ShortcutsSheet({
   open: boolean;
   onClose: () => void;
 }) {
+  const COPY = useCopy();
+
   return (
     <Sheet open={open} onClose={onClose} title={COPY.reader.pintasan}>
       <dl className="divide-y divide-hairline">
@@ -155,6 +162,7 @@ export function ImageDialog({
   onClose: () => void;
   article: FullArticle;
 }) {
+  const COPY = useCopy();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

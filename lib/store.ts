@@ -17,6 +17,7 @@ import {
   type TextSize,
   type Theme,
   type ThemeChoice,
+  type UiLang,
 } from "./types";
 
 /* -------------------------------------------------------------------------- */
@@ -136,7 +137,34 @@ function isTheme(value: unknown): value is Theme {
 }
 
 function isLang(value: unknown): value is ArticleLang {
-  return value === "id" || value === "en" || value === "jv" || value === "su";
+  return value === "id" || value === "en";
+}
+
+function isUiLang(value: unknown): value is UiLang {
+  return value === "id" || value === "en";
+}
+
+/**
+ * First run follows the browser: Indonesian for `id-*`, English otherwise.
+ * The default when nothing can be detected stays Indonesian.
+ */
+export function detectUiLang(): UiLang {
+  try {
+    const tags =
+      typeof navigator !== "undefined" && navigator.languages?.length
+        ? navigator.languages
+        : typeof navigator !== "undefined"
+          ? [navigator.language]
+          : [];
+    for (const tag of tags) {
+      if (typeof tag === "string" && tag.trim() !== "") {
+        return tag.toLowerCase().split("-")[0] === "id" ? "id" : "en";
+      }
+    }
+  } catch {
+    // Fall through to the Indonesian default.
+  }
+  return "id";
 }
 
 function isTextSize(value: unknown): value is TextSize {
@@ -172,10 +200,13 @@ function unwrapEnvelope(raw: unknown): unknown {
  * Accepts any historical settings payload. Every field falls back to its
  * default so a single bad value never wipes the rest.
  */
-export function migrateSettings(raw: unknown): Settings {
+export function migrateSettings(raw: unknown, defaults: Settings = DEFAULT_SETTINGS): Settings {
   const source = unwrapEnvelope(raw);
-  const settings: Settings = { ...DEFAULT_SETTINGS };
+  const settings: Settings = { ...defaults };
   if (!isRecord(source)) return settings;
+
+  if (isUiLang(source.uiLang)) settings.uiLang = source.uiLang;
+  if (typeof source.onboarded === "boolean") settings.onboarded = source.onboarded;
 
   // v1 → v2 renames.
   const legacyTheme = source.theme;
@@ -404,7 +435,16 @@ export function hydrateStore(): void {
   if (hydrated) return;
   hydrated = true;
 
-  const settings = migrateSettings(readWithLegacy("settings"));
+  const rawSettings = readWithLegacy("settings");
+  const stored = unwrapEnvelope(rawSettings);
+  const storedLang = isRecord(stored) && isUiLang(stored.uiLang) ? stored.uiLang : null;
+  const fresh = !isRecord(stored);
+  const detected = detectUiLang();
+  const settings = migrateSettings(rawSettings, {
+    ...DEFAULT_SETTINGS,
+    uiLang: storedLang ?? detected,
+    lang: fresh ? detected : DEFAULT_SETTINGS.lang,
+  });
   const collection = migrateCollection(readWithLegacy("collection"));
   const seen = migrateIdList(readWithLegacy("seen"));
   const hidden = migrateIdList(readWithLegacy("hidden"));
@@ -430,8 +470,14 @@ export function updateSettings(patch: Partial<Settings>): void {
 }
 
 export function resetSettings(): void {
-  persist(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
-  commit({ ...snapshot, settings: { ...DEFAULT_SETTINGS } });
+  // Appearance resets must not discard the chosen language or replay onboarding.
+  const settings: Settings = {
+    ...DEFAULT_SETTINGS,
+    uiLang: snapshot.settings.uiLang,
+    onboarded: snapshot.settings.onboarded,
+  };
+  persist(STORAGE_KEYS.settings, settings);
+  commit({ ...snapshot, settings });
 }
 
 export function saveCard(card: Card): void {

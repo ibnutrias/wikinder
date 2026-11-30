@@ -4,7 +4,7 @@ import { Bookmark, BookmarkCheck, Check, Pause, Play, Square } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { Menu, type MenuItem } from "@/components/ui/menu";
 import { Segmented } from "@/components/ui/segmented";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import type { CollectionStatus } from "@/lib/types";
 import type { SpeechStatus } from "@/lib/use-speech";
 
@@ -31,6 +31,7 @@ export function ReaderActions({
   hidden,
   speech,
 }: ReaderActionsProps): React.ReactElement {
+  const COPY = useCopy();
   const label =
     status === null
       ? COPY.reader.simpan

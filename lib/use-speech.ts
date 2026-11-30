@@ -93,8 +93,7 @@ export function useSpeech(lang: ArticleLang, initialRate: number): UseSpeechResu
     }
 
     const utterance = new SpeechSynthesisUtterance(current.text);
-    utterance.lang =
-      lang === "id" ? "id-ID" : lang === "en" ? "en-US" : lang === "jv" ? "jv-ID" : "su-ID";
+    utterance.lang = lang === "id" ? "id-ID" : "en-US";
     utterance.rate = rateRef.current;
 
     const voices = window.speechSynthesis.getVoices();

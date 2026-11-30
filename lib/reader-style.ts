@@ -41,6 +41,4 @@ export function speechChunks(text: string, limit = 220): string[] {
 export const SPEECH_LANG: Record<string, string> = {
   id: "id",
   en: "en",
-  jv: "jv",
-  su: "su",
 };

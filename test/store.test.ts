@@ -126,7 +126,7 @@ describe("store hydration", () => {
   });
 
   it("migrates v1 keys when no v2 payload exists", async () => {
-    const settings: Settings = { ...DEFAULT_SETTINGS, theme: "gelap", lang: "jv" };
+    const settings: Settings = { ...DEFAULT_SETTINGS, theme: "gelap", lang: "en" };
     const storage = new MemoryStorage({
       [LEGACY.settings]: JSON.stringify({ v: 1, data: settings }),
       [LEGACY.collection]: JSON.stringify({ v: 1, data: [{ card: CARD, savedAt: 1, status: "want" }] }),
@@ -136,7 +136,7 @@ describe("store hydration", () => {
     const store = await loadStore(storage);
     store.hydrateStore();
 
-    expect(store.readStore().settings.lang).toBe("jv");
+    expect(store.readStore().settings.lang).toBe("en");
     expect(store.readStore().collection).toHaveLength(1);
     expect(store.readStore().seen).toEqual([5]);
   });
@@ -151,7 +151,11 @@ describe("store hydration", () => {
     const store = await loadStore(storage);
     store.hydrateStore();
 
-    expect(store.readStore().settings).toEqual(DEFAULT_SETTINGS);
+    expect(store.readStore().settings).toEqual({
+      ...DEFAULT_SETTINGS,
+      uiLang: expect.stringMatching(/^(id|en)$/),
+      lang: expect.stringMatching(/^(id|en)$/),
+    });
     expect(store.readStore().collection).toEqual([]);
     expect(store.readStore().seen).toEqual([]);
   });
@@ -160,7 +164,7 @@ describe("store hydration", () => {
     const storage = new MemoryStorage({
       [KEY.settings]: JSON.stringify({
         v: 2,
-        data: { theme: "neon", textSize: 9, lang: "jv", imageOnly: true },
+        data: { theme: "neon", textSize: 9, lang: "en", imageOnly: true },
       }),
     });
 
@@ -170,7 +174,7 @@ describe("store hydration", () => {
     expect(store.readStore().settings).toMatchObject({
       theme: "system",
       textSize: 1,
-      lang: "jv",
+      lang: "en",
       imageOnly: true,
     });
   });

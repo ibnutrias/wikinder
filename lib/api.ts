@@ -5,7 +5,6 @@ export const UPSTREAM_TIMEOUT_MS = 8000;
 export type ApiErrorCode =
   | "invalid_lang"
   | "invalid_page_id"
-  | "invalid_query"
   | "upstream_error"
   | "upstream_timeout"
   | "upstream_shape"
@@ -14,7 +13,6 @@ export type ApiErrorCode =
 const ERROR_STATUS: Record<ApiErrorCode, number> = {
   invalid_lang: 400,
   invalid_page_id: 400,
-  invalid_query: 400,
   upstream_error: 502,
   upstream_timeout: 504,
   upstream_shape: 502,
@@ -22,9 +20,8 @@ const ERROR_STATUS: Record<ApiErrorCode, number> = {
 };
 
 const ERROR_MESSAGE: Record<ApiErrorCode, string> = {
-  invalid_lang: "Bahasa tidak didukung. Pilih id, en, jv, atau su.",
+  invalid_lang: "Bahasa tidak didukung. Pilih id atau en.",
   invalid_page_id: "Nomor halaman tidak valid.",
-  invalid_query: "Kata kunci pencarian tidak valid.",
   upstream_error: "Wikipedia sedang tidak dapat dihubungi.",
   upstream_timeout: "Wikipedia menjawab terlalu lama.",
   upstream_shape: "Wikipedia mengirim data yang tidak dikenali.",

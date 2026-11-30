@@ -18,8 +18,9 @@ import { Button } from "@/components/ui/button";
 import type { MenuItem } from "@/components/ui/menu";
 import { requestCards } from "@/lib/client-api";
 import { copyText } from "@/lib/clipboard";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { textHash } from "@/lib/hash";
+import { beginCloseTransition, endOpenTransition } from "@/lib/open-veil";
 import type { ArticleSection, ParsedArticle } from "@/lib/article";
 import { readerStyle } from "@/lib/reader-style";
 import {
@@ -56,12 +57,36 @@ export function ReaderView({
   article: FullArticle;
   parsed: ParsedArticle;
 }): React.ReactElement {
+  const COPY = useCopy();
+  const tandaiPrompt = COPY.reader.tandaiPrompt;
+  const tandaiYa = COPY.reader.tandaiYa;
+  const ditandaiSelesai = COPY.reader.ditandaiSelesai;
+  const sorotanDihapus = COPY.reader.sorotanDihapus;
+  const suaraTiada = COPY.reader.suaraTiada;
+  const disimpanLabel = COPY.reader.disimpan;
+  const tautanTersalin = COPY.reader.tautanTersalin;
+  const hiddenLabel = COPY.deck.sembunyikanBerhasil;
   const router = useRouter();
   const settings = useSettings();
   const theme = useResolvedTheme();
   const collection = useCollection();
   const highlights = useHighlights();
   const hydrated = useHydrated();
+
+  // Hand over from the opening veil once the article has painted, and land
+  // keyboard focus on the headline so the page starts where it reads.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      endOpenTransition();
+      const title = document.getElementById("judul");
+      const focused = document.activeElement;
+      if (title && (focused === null || focused === document.body)) {
+        title.setAttribute("tabindex", "-1");
+        title.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const [manualOpen, setManualOpen] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [sheet, setSheet] = useState<SheetName>(null);
@@ -135,11 +160,11 @@ export function ReaderView({
     onNearEnd: () => {
       if (savedStatus === "want") {
         showToast({
-          message: COPY.reader.tandaiPrompt,
-          undoLabel: COPY.reader.tandaiYa,
+          message: tandaiPrompt,
+          undoLabel: tandaiYa,
           onUndo: () => {
             setCardStatus(article.pageId, "read");
-            showToast({ message: COPY.reader.ditandaiSelesai });
+            showToast({ message: ditandaiSelesai });
           },
         });
       }
@@ -190,7 +215,7 @@ export function ReaderView({
   useEffect(() => {
     document.documentElement.lang = article.lang;
     return () => {
-      document.documentElement.lang = "id";
+      document.documentElement.lang = readStore().settings.uiLang;
     };
   }, [article.lang]);
 
@@ -232,6 +257,13 @@ export function ReaderView({
     router.push(`/read/${nextCard.lang}/${nextCard.pageId}`);
   }, [nextCard, router]);
 
+  /** Leaving the article pulls the page back into the card it came from. */
+  const closeReader = useCallback(() => {
+    beginCloseTransition();
+    if (window.history.length > 1) router.back();
+    else router.push("/");
+  }, [router]);
+
   useEffect(() => {
     const controller = new AbortController();
     requestCards(article.lang, controller.signal)
@@ -252,7 +284,7 @@ export function ReaderView({
       );
       if (existing) {
         removeHighlight(article.pageId, sectionId, index);
-        showToast({ message: COPY.reader.sorotanDihapus });
+        showToast({ message: sorotanDihapus });
         return;
       }
       addHighlight({
@@ -263,7 +295,7 @@ export function ReaderView({
         textHash: textHash(text),
       });
     },
-    [validHighlights, article.pageId, article.lang],
+    [validHighlights, article.pageId, article.lang, sorotanDihapus],
   );
 
   const speech = useSpeech(article.lang, settings.speechRate);
@@ -280,11 +312,11 @@ export function ReaderView({
 
   const startSpeech = useCallback(() => {
     if (speech.error === "no_voice") {
-      showToast({ message: COPY.reader.suaraTiada });
+      showToast({ message: suaraTiada });
       return;
     }
     speech.start(speechParagraphs);
-  }, [speech, speechParagraphs]);
+  }, [speech, speechParagraphs, suaraTiada]);
 
   const primaryAction = useCallback(() => {
     if (savedStatus === null) {
@@ -296,14 +328,14 @@ export function ReaderView({
         ...(article.thumbnail ? { thumbnail: article.thumbnail } : {}),
         url: article.url,
       });
-      showToast({ message: COPY.reader.disimpan });
+      showToast({ message: disimpanLabel });
       return;
     }
     if (savedStatus === "want") {
       setCardStatus(article.pageId, "read");
-      showToast({ message: COPY.reader.ditandaiSelesai });
+      showToast({ message: ditandaiSelesai });
     }
-  }, [savedStatus, article]);
+  }, [savedStatus, article, disimpanLabel, ditandaiSelesai]);
 
   const share = useCallback(async () => {
     try {
@@ -311,17 +343,18 @@ export function ReaderView({
         await navigator.share({ title: article.title, url: article.url });
         return;
       }
-      if (await copyText(article.url)) showToast({ message: COPY.reader.tautanTersalin });
+      if (await copyText(article.url)) showToast({ message: tautanTersalin });
     } catch {
       // Share sheet dismissed.
     }
-  }, [article]);
+  }, [article, tautanTersalin]);
 
   const hide = useCallback(() => {
     hideCard(article.pageId);
-    showToast({ message: COPY.deck.sembunyikanBerhasil });
+    showToast({ message: hiddenLabel });
+    beginCloseTransition();
     router.push("/");
-  }, [article.pageId, router]);
+  }, [article.pageId, router, hiddenLabel]);
 
   const menuItems: MenuItem[] = [
     { label: COPY.reader.sitasi, icon: Quote, onSelect: () => setSheet("cite") },
@@ -414,16 +447,16 @@ export function ReaderView({
         title={article.title}
         titleVisible={titleVisible}
         hidden={headerHidden && !chromeHidden}
-        onBack={() => {
-          if (window.history.length > 1) router.back();
-          else router.push("/");
-        }}
+        onBack={closeReader}
         onOpenToc={() => setSheet("toc")}
         onOpenDisplay={() => setSheet("display")}
         menuItems={menuItems}
       />
 
-      <div className="pt-14" style={{ paddingTop: "calc(3.5rem + env(safe-area-inset-top))" }}>
+      <div
+        className="reader-enter pt-14"
+        style={{ paddingTop: "calc(3.5rem + env(safe-area-inset-top))" }}
+      >
         <div
           onClick={(event) => {
             const target = event.target as HTMLElement;

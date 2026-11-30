@@ -3,6 +3,8 @@
 export type SegmentedOption = {
   value: string;
   label: string;
+  /** Optional leading glyph, e.g. a flag emoji. */
+  flag?: string;
 };
 
 type SegmentedProps = {
@@ -42,12 +44,17 @@ export function Segmented({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option.value)}
-            className={`${height} flex flex-1 items-center justify-center rounded-[var(--radius-selector)] px-3 t-14 transition-colors duration-[var(--duration-fast)] ${
+            className={`${height} flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-selector)] px-3 t-14 transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.985] ${
               selected
                 ? "bg-base-300 font-semibold text-base-content"
                 : "font-medium text-muted hover:text-base-content"
             }`}
           >
+            {option.flag ? (
+              <span aria-hidden="true" className="text-[1.1em] leading-none">
+                {option.flag}
+              </span>
+            ) : null}
             {option.label}
           </button>
         );

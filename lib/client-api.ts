@@ -51,13 +51,3 @@ export async function requestCards(lang: ArticleLang, signal?: AbortSignal): Pro
   const payload = await getJSON(`/api/cards?lang=${lang}`, signal);
   return readCards(payload);
 }
-
-export async function requestSearch(
-  lang: ArticleLang,
-  query: string,
-  signal?: AbortSignal,
-): Promise<Card[]> {
-  const params = new URLSearchParams({ lang, q: query });
-  const payload = await getJSON(`/api/search?${params.toString()}`, signal);
-  return readCards(payload);
-}

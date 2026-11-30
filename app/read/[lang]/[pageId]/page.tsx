@@ -4,7 +4,7 @@ import { ReaderView } from "@/components/reader/reader-view";
 import { fetchWikipedia } from "@/lib/api";
 import { parseArticle } from "@/lib/article";
 import { COPY } from "@/lib/copy";
-import { articlePath, normalizeArticle, parseLang } from "@/lib/wikipedia";
+import { articlePath, normalizeArticle, parseLang, type FullArticle } from "@/lib/wikipedia";
 
 const REVALIDATE_SECONDS = 3600;
 
@@ -40,8 +40,33 @@ export async function generateMetadata({ params }: ReaderPageProps): Promise<Met
   return {
     title: loaded.article.title,
     description,
-    openGraph: { title: loaded.article.title, description, type: "article" },
+    openGraph: {
+      title: loaded.article.title,
+      description,
+      type: "article",
+      siteName: COPY.wordmark,
+      locale: loaded.article.lang === "id" ? "id_ID" : "en_US",
+    },
   };
+}
+
+/**
+ * Structured data for the article. Browser reading modes, search engines and
+ * assistive tools use it to recognise the page as one readable document.
+ */
+function articleJsonLd(article: FullArticle) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    inLanguage: article.lang,
+    isBasedOn: article.url,
+    isAccessibleForFree: true,
+    ...(article.touched ? { dateModified: new Date(article.touched).toISOString() } : {}),
+    ...(article.thumbnail ? { image: article.thumbnail.src } : {}),
+    publisher: { "@type": "Organization", name: "Wikipedia" },
+  };
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export default async function ReaderPage({ params }: ReaderPageProps) {
@@ -49,5 +74,13 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
   const loaded = await loadArticle(lang, pageId);
   if (!loaded) notFound();
 
-  return <ReaderView article={loaded.article} parsed={loaded.parsed} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: articleJsonLd(loaded.article) }}
+      />
+      <ReaderView article={loaded.article} parsed={loaded.parsed} />
+    </>
+  );
 }

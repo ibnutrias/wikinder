@@ -375,6 +375,110 @@
   }
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* `translate`/`scale` are separate properties so the sheet's Tailwind
+   transform (centring, bottom alignment) keeps working. */
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.99;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes reader-in {
+  from {
+    opacity: 0.3;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.page-enter {
+  animation: page-in var(--duration-slow) var(--ease-out-strong) both;
+}
+
+/* Crossfades with the opening veil, so the article settles out of the card. */
+.reader-enter {
+  animation: reader-in var(--duration-slow) var(--ease-out-strong) both;
+}
+
+/* Programmatic focus targets (a route's headline) must not draw a ring. */
+:where(h1, h2, [tabindex="-1"]):focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Higher-contrast system settings get a stronger focus ring. */
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline-width: 3px;
+    outline-offset: 3px;
+  }
+}
+
+/* Windows High Contrast / forced colours: keep focus and edges visible. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  .shadow-float,
+  .shadow-sheet {
+    box-shadow: none;
+  }
+}
+
+.step-enter {
+  animation: step-in var(--duration-base) var(--ease-out-strong) both;
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-in var(--duration-base) var(--ease-out-strong);
+}
+
+dialog[open] > div {
+  animation: sheet-in var(--duration-slow) var(--ease-out-strong);
+}
+
 /* Explicit "reduced motion" setting, independent of the OS preference. */
 [data-motion="reduce"] *,
 [data-motion="reduce"] *::before,
@@ -418,13 +522,17 @@
     display: none !important;
   }
 
-  /* Reveal every reader section, including collapsed <details>. */
+  /* Reveal every reader section, including the collapsed ones. */
   details::details-content {
     content-visibility: visible !important;
     display: block !important;
   }
 
   details > *:not(summary) {
+    display: block !important;
+  }
+
+  .reader-panel {
     display: block !important;
   }
 

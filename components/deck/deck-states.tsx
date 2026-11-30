@@ -1,6 +1,8 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/ui/states";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 
 export function DeckSkeleton(): React.ReactElement {
   return (
@@ -24,6 +26,8 @@ type DeckErrorProps = {
 };
 
 export function DeckError({ title, message, onRetry }: DeckErrorProps): React.ReactElement {
+  const COPY = useCopy();
+
   return (
     <ErrorState
       title={title}

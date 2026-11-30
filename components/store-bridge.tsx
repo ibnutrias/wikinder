@@ -9,7 +9,7 @@ import { resolveTheme } from "@/lib/theme";
  * the resolved theme and the motion preference. Renders nothing.
  */
 export function StoreBridge(): null {
-  const { theme, motion } = useSettings();
+  const { theme, motion, uiLang } = useSettings();
 
   useEffect(() => {
     hydrateStore();
@@ -28,6 +28,10 @@ export function StoreBridge(): null {
   useEffect(() => {
     document.documentElement.setAttribute("data-motion", motion);
   }, [motion]);
+
+  useEffect(() => {
+    document.documentElement.lang = uiLang;
+  }, [uiLang]);
 
   return null;
 }

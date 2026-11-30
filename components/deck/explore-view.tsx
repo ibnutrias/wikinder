@@ -10,12 +10,16 @@ import { useSession, type SessionCounts } from "@/components/deck/session-provid
 import { SessionSummary } from "@/components/deck/session-summary";
 import type { SwipeDirection, SwipeCardHandle } from "@/components/deck/swipe-card";
 import { Wordmark } from "@/components/wordmark";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
+import { useMotionEnabled } from "@/lib/motion";
+import { beginOpenTransition } from "@/lib/open-veil";
 import { useSettings } from "@/lib/store";
 import { showToast } from "@/lib/toast";
 import { useResolvedTheme } from "@/lib/use-resolved-theme";
 
 function ProgressSegments({ progress, total }: { progress: number; total: number }) {
+  const COPY = useCopy();
+
   return (
     <div
       className="flex gap-1"
@@ -38,11 +42,17 @@ function ProgressSegments({ progress, total }: { progress: number; total: number
   );
 }
 
-export function ExploreView(): React.ReactElement {
+export function ExploreView({ active = true }: { active?: boolean }): React.ReactElement {
+  const COPY = useCopy();
+  const savedLabel = COPY.deck.disimpan;
+  const skippedLabel = COPY.deck.dilewati;
+  const hiddenLabel = COPY.deck.sembunyikanBerhasil;
+  const undoLabel = COPY.umum.urungkan;
   const router = useRouter();
   const session = useSession();
   const { haptics } = useSettings();
   const theme = useResolvedTheme();
+  const reduceMotion = !useMotionEnabled();
   const cardRef = useRef<SwipeCardHandle | null>(null);
 
   const vibrate = useCallback(() => {
@@ -62,20 +72,20 @@ export function ExploreView(): React.ReactElement {
       if (direction === "save") {
         save();
         showToast({
-          message: COPY.deck.disimpan,
-          undoLabel: COPY.umum.urungkan,
+          message: savedLabel,
+          undoLabel,
           onUndo: undo,
         });
       } else {
         skip();
         showToast({
-          message: COPY.deck.dilewati,
-          undoLabel: COPY.umum.urungkan,
+          message: skippedLabel,
+          undoLabel,
           onUndo: undo,
         });
       }
     },
-    [save, skip, undo, vibrate],
+    [save, skip, undo, vibrate, savedLabel, skippedLabel, undoLabel],
   );
 
   const requestAction = useCallback(
@@ -89,19 +99,29 @@ export function ExploreView(): React.ReactElement {
   const openReader = useCallback(() => {
     if (!current) return;
     vibrate();
+    // The page grows out of the card while the reader route loads.
+    beginOpenTransition(document.querySelector("[data-open-source]"), !reduceMotion);
     router.push(`/read/${current.lang}/${current.pageId}`);
-  }, [router, current, vibrate]);
+  }, [router, current, vibrate, reduceMotion]);
 
   const hideCurrent = useCallback(() => {
     if (!current) return;
     hideCardNow();
-    showToast({ message: COPY.deck.sembunyikanBerhasil });
-  }, [current, hideCardNow]);
+    showToast({ message: hiddenLabel });
+  }, [current, hideCardNow, hiddenLabel]);
 
   const counts: SessionCounts = session.counts;
 
   useEffect(() => {
-    if (session.status !== "ready") return;
+    // Warm the reader route so the card's pop-out hands over instantly.
+    if (!active || !current) return;
+    router.prefetch(`/read/${current.lang}/${current.pageId}`);
+  }, [active, current, router]);
+
+  useEffect(() => {
+    // The deck stays mounted while another route is open; its shortcuts must
+    // not fire there.
+    if (!active || session.status !== "ready") return;
 
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -150,7 +170,7 @@ export function ExploreView(): React.ReactElement {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [session, requestAction, openReader]);
+  }, [active, session, requestAction, openReader]);
 
   const showDeck = session.status === "ready" && session.current !== null;
 
@@ -192,6 +212,7 @@ export function ExploreView(): React.ReactElement {
             cards={session.visibleCards}
             theme={theme}
             topRef={cardRef}
+            active={active}
             onAction={commit}
             onOpen={openReader}
             onHide={hideCurrent}
@@ -210,7 +231,7 @@ export function ExploreView(): React.ReactElement {
         onUndo={session.undo}
       />
 
-      <p className="sr-only" role="note">
+      <p id="deck-petunjuk" className="sr-only" role="note">
         {COPY.deck.petunjukKeyboard}
       </p>
     </div>

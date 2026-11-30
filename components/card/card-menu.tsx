@@ -2,7 +2,7 @@
 
 import { ExternalLink, EyeOff, Share2 } from "lucide-react";
 import { Menu, type MenuItem } from "@/components/ui/menu";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { showToast } from "@/lib/toast";
 import type { Card } from "@/lib/types";
 
@@ -12,6 +12,8 @@ type CardMenuProps = {
 };
 
 export function CardMenu({ card, onHide }: CardMenuProps): React.ReactElement {
+  const COPY = useCopy();
+
   const share = async (): Promise<void> => {
     try {
       if (typeof navigator !== "undefined" && typeof navigator.share === "function") {

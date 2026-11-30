@@ -2,24 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, Compass, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { Bookmark, Compass, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
+import type { Copy } from "@/lib/i18n";
 
 type NavItem = {
   href: string;
-  label: string;
+  labelKey: keyof Copy["nav"];
   icon: LucideIcon;
   matches: string[];
 };
 
 const ITEMS: NavItem[] = [
-  { href: "/", label: COPY.nav.jelajah, icon: Compass, matches: ["/", "/read"] },
-  { href: "/collection", label: COPY.nav.koleksi, icon: Bookmark, matches: ["/collection"] },
-  { href: "/search", label: COPY.nav.cari, icon: Search, matches: ["/search"] },
+  { href: "/", labelKey: "jelajah", icon: Compass, matches: ["/", "/read"] },
+  { href: "/collection", labelKey: "koleksi", icon: Bookmark, matches: ["/collection"] },
   {
     href: "/settings",
-    label: COPY.nav.pengaturan,
+    labelKey: "pengaturan",
     icon: SlidersHorizontal,
     matches: ["/settings"],
   },
@@ -32,6 +32,7 @@ function isActive(pathname: string, item: NavItem): boolean {
 }
 
 export function BottomTabs(): React.ReactElement | null {
+  const COPY = useCopy();
   const pathname = usePathname();
   // The reader owns the bottom of the screen with its own action bar.
   if (pathname.startsWith("/read/")) return null;
@@ -42,7 +43,7 @@ export function BottomTabs(): React.ReactElement | null {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-base-100 md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-3">
         {ITEMS.map((item) => {
           const active = isActive(pathname, item);
           const Icon = item.icon;
@@ -51,7 +52,7 @@ export function BottomTabs(): React.ReactElement | null {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="flex min-h-[3.5rem] flex-col items-center justify-center gap-1 py-1.5"
+                className="flex min-h-[3.5rem] flex-col items-center justify-center gap-1 py-1.5 transition-colors duration-200"
               >
                 <Icon
                   aria-hidden="true"
@@ -62,7 +63,7 @@ export function BottomTabs(): React.ReactElement | null {
                 <span
                   className={`t-12 ${active ? "font-semibold text-primary" : "font-medium text-muted"}`}
                 >
-                  {item.label}
+                  {COPY.nav[item.labelKey]}
                 </span>
               </Link>
             </li>
@@ -74,6 +75,7 @@ export function BottomTabs(): React.ReactElement | null {
 }
 
 export function SideRail(): React.ReactElement | null {
+  const COPY = useCopy();
   const pathname = usePathname();
   if (pathname.startsWith("/read/")) return null;
 
@@ -118,9 +120,9 @@ export function SideRail(): React.ReactElement | null {
                 <span
                   className={`hidden t-14 lg:inline ${active ? "font-semibold" : "font-medium"}`}
                 >
-                  {item.label}
+                  {COPY.nav[item.labelKey]}
                 </span>
-                <span className="sr-only lg:hidden">{item.label}</span>
+                <span className="sr-only lg:hidden">{COPY.nav[item.labelKey]}</span>
               </Link>
             </li>
           );

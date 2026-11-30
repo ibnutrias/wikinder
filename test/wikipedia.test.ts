@@ -8,7 +8,6 @@ import {
   normalizeCards,
   parseLang,
   randomCardsPath,
-  searchPath,
   sortCardsByIndex,
 } from "@/lib/wikipedia";
 
@@ -26,11 +25,11 @@ const COMPLETE = {
 };
 
 describe("lang allowlist", () => {
-  it("accepts only the four supported wikis", () => {
+  it("accepts only English and Indonesian", () => {
     expect(isLang("id")).toBe(true);
     expect(isLang("en")).toBe(true);
-    expect(isLang("jv")).toBe(true);
-    expect(isLang("su")).toBe(true);
+    expect(isLang("jv")).toBe(false);
+    expect(isLang("su")).toBe(false);
     expect(isLang("de")).toBe(false);
     expect(isLang("")).toBe(false);
     expect(isLang(["id"])).toBe(false);
@@ -40,8 +39,6 @@ describe("lang allowlist", () => {
   it("builds api paths without a scheme or host (SSRF-safe parts)", () => {
     expect(randomCardsPath()).toContain("grnnamespace=0");
     expect(randomCardsPath()).toContain("grnlimit=10");
-    expect(searchPath("id", "batik")).toContain("gsrsearch=batik");
-    expect(searchPath("id", "batik")).toContain("gsrnamespace=0");
   });
 
   it("encodes article titles", () => {

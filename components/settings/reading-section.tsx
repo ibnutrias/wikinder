@@ -3,13 +3,14 @@
 import { ListRow } from "@/components/ui/list-row";
 import { Segmented } from "@/components/ui/segmented";
 import { SwitchRow } from "@/components/ui/switch-row";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { updateSettings, useSettings } from "@/lib/store";
 import { DEFAULT_SETTINGS } from "@/lib/types";
 
 const RATES = ["0.8", "1", "1.25", "1.5"];
 
 export function ReadingSection() {
+  const COPY = useCopy();
   const settings = useSettings();
 
   return (

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ChevronDown, Highlighter } from "lucide-react";
 import { TypographicCover } from "@/components/card/typographic-cover";
 import { Button } from "@/components/ui/button";
-import { COPY } from "@/lib/copy";
+import { useCopy } from "@/lib/i18n";
 import { LANG_LABEL, type FullArticle } from "@/lib/wikipedia";
 import type { ArticleSection, ParsedArticle } from "@/lib/article";
 import type { Theme } from "@/lib/types";
@@ -32,6 +32,7 @@ function ReaderParagraph({
   speaking,
   onToggleHighlight,
 }: ReaderParagraphProps) {
+  const COPY = useCopy();
   const timer = useRef<number | null>(null);
   const origin = useRef<{ x: number; y: number } | null>(null);
 
@@ -110,12 +111,13 @@ type ReaderBodyProps = {
   introId: string;
 };
 
-function SectionHeading({ level, children }: { level: 2 | 3 | 4; children: React.ReactNode }) {
-  if (level === 2) return <h2 className="t-22">{children}</h2>;
-  if (level === 3) return <h3 className="t-18 font-semibold">{children}</h3>;
-  return <h4 className="t-16 font-semibold">{children}</h4>;
-}
-
+/**
+ * Sections are accordions, but the title is a plain heading and the body is
+ * hidden by a **class** — never by a `hidden` attribute, an inline style or a
+ * closed `<details>`. Native reading modes drop the page's CSS but keep the
+ * markup, so they show each section title as a normal, separated heading and
+ * still have every paragraph of the article available.
+ */
 function Section({
   section,
   open,
@@ -127,25 +129,50 @@ function Section({
   onToggle: (open: boolean) => void;
   paragraphs: React.ReactNode;
 }) {
+  const COPY = useCopy();
+  const panelId = `${section.id}-panel`;
+  const headingClass =
+    section.level === 2 ? "t-22" : section.level === 3 ? "t-18 font-semibold" : "t-16 font-semibold";
+
+  const heading =
+    section.level === 2 ? (
+      <h2 className={headingClass}>{section.title}</h2>
+    ) : section.level === 3 ? (
+      <h3 className={headingClass}>{section.title}</h3>
+    ) : (
+      <h4 className={headingClass}>{section.title}</h4>
+    );
+
   return (
-    <details
-      id={section.id}
-      open={open}
-      onToggle={(event) => onToggle(event.currentTarget.open)}
-      className="scroll-mt-20 border-b border-hairline"
-    >
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
-        <SectionHeading level={section.level}>{section.title}</SectionHeading>
-        <ChevronDown
-          aria-hidden="true"
-          size={20}
-          strokeWidth={1.5}
-          className="shrink-0 text-muted transition-transform duration-[var(--duration-base)]"
-          style={{ transform: open ? "rotate(180deg)" : undefined }}
-        />
-      </summary>
-      <div className="reader-prose space-y-4 pb-5">{paragraphs}</div>
-    </details>
+    <section id={section.id} className="scroll-mt-20 border-b border-hairline">
+      <div className="flex items-center justify-between gap-3 py-3">
+        {heading}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={
+            open ? COPY.reader.tutupBagian(section.title) : COPY.reader.bukaBagian(section.title)
+          }
+          onClick={() => onToggle(!open)}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-selector)] text-muted transition-colors duration-[var(--duration-fast)] hover:bg-base-200 hover:text-base-content"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            size={20}
+            strokeWidth={1.5}
+            className="transition-transform duration-[var(--duration-base)]"
+            style={{ transform: open ? "rotate(180deg)" : undefined }}
+          />
+        </button>
+      </div>
+      <div
+        id={panelId}
+        className={`reader-prose reader-panel space-y-4 pb-4 ${open ? "" : "hidden"}`}
+      >
+        {paragraphs}
+      </div>
+    </section>
   );
 }
 
@@ -168,19 +195,33 @@ function ReaderBodyComponent({
   headingSentinelRef,
   introId,
 }: ReaderBodyProps) {
+  const COPY = useCopy();
   const updated = article.touched ? UPDATED.format(new Date(article.touched)) : null;
   const introParagraphs = parsed.intro.split("\n\n").filter(Boolean);
   const hasSections = parsed.sections.length > 0;
 
   return (
-    <article ref={articleRef} className="pb-8">
+    <article
+      ref={articleRef}
+      itemScope
+      itemType="https://schema.org/Article"
+      className="pb-8"
+    >
+      {/* Machine-readable facts for reader modes, search and assistive tools. */}
+      <meta itemProp="inLanguage" content={article.lang} />
+      <meta itemProp="isBasedOn" content={article.url} />
+      {article.touched ? (
+        <meta itemProp="dateModified" content={new Date(article.touched).toISOString()} />
+      ) : null}
+      {article.thumbnail ? <meta itemProp="image" content={article.thumbnail.src} /> : null}
+
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-base-300 sm:aspect-[21/9]">
         {article.thumbnail ? (
           <button
             type="button"
             onClick={onOpenImage}
             aria-label={COPY.reader.perbesarGambar}
-            className="block h-full w-full"
+            className="relative block h-full w-full"
           >
             <Image
               src={article.thumbnail.src}
@@ -197,8 +238,9 @@ function ReaderBodyComponent({
         )}
       </div>
 
+      <div itemProp="articleBody">
       <div className="mx-auto max-w-[72ch] px-4 pt-6 sm:px-6">
-        <h1 id="judul" ref={titleRef} className="t-36" lang={article.lang}>
+        <h1 id="judul" ref={titleRef} itemProp="headline" className="t-36" lang={article.lang}>
           {article.title}
         </h1>
 
@@ -291,6 +333,7 @@ function ReaderBodyComponent({
             </a>
           </p>
         </section>
+      </div>
       </div>
     </article>
   );

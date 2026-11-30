@@ -1,7 +1,11 @@
-import { COPY } from "@/lib/copy";
+"use client";
+
+import { useCopy } from "@/lib/i18n";
 import { APP_VERSION } from "@/lib/version";
 
 export function AboutSection() {
+  const COPY = useCopy();
+
   return (
     <div className="space-y-5">
       <p className="max-w-[56ch] t-16 text-muted">{COPY.pengaturan.tentangIsi}</p>

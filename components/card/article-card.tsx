@@ -5,8 +5,8 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { CardMenu } from "@/components/card/card-menu";
 import { TypographicCover } from "@/components/card/typographic-cover";
-import { COPY } from "@/lib/copy";
-import { LANG_LABEL } from "@/lib/wikipedia";
+import { useCopy } from "@/lib/i18n";
+import { LANG_FLAG, LANG_LABEL } from "@/lib/wikipedia";
 import type { Card, Theme } from "@/lib/types";
 
 type ArticleCardProps = {
@@ -30,6 +30,7 @@ export function ArticleCard({
   onOpen,
   onHide,
 }: ArticleCardProps): React.ReactElement {
+  const COPY = useCopy();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = Boolean(card.thumbnail) && !imageFailed;
 
@@ -52,6 +53,9 @@ export function ArticleCard({
         )}
 
         <p className="absolute left-3 top-3 rounded-[var(--radius-selector)] bg-base-100 px-2 py-1 t-12 font-medium text-base-content">
+          <span aria-hidden="true" className="mr-1">
+            {LANG_FLAG[card.lang]}
+          </span>
           {LANG_LABEL[card.lang]}
         </p>
 
