@@ -38,6 +38,7 @@ function ActionButton({
       className="flex min-w-16 flex-col items-center gap-1.5 transition-transform duration-200 ease-out active:scale-95 disabled:opacity-40"
     >
       <span
+        data-deck-action=""
         className={`flex items-center justify-center rounded-[var(--radius-box)] transition-[background-color,transform] duration-200 ease-out ${
           primary
             ? "size-16 bg-primary text-primary-content hover:bg-primary/88"
@@ -75,7 +76,7 @@ export function DeckActions({
           <Undo2 aria-hidden="true" size={16} strokeWidth={1.5} />
           {COPY.deck.aksi.urungkan}
         </button>
-        <p className="hidden t-12 text-muted sm:block">{COPY.deck.petunjuk}</p>
+        <p className="min-w-0 truncate text-right t-12 text-muted">{COPY.deck.petunjuk}</p>
       </div>
 
       <div className="flex items-start justify-center gap-5">

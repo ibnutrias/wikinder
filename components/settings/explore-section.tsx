@@ -48,14 +48,15 @@ export function ExploreSection() {
         />
       </ListRow>
 
-      {hapticsSupported ? (
-        <SwitchRow
-          label={COPY.pengaturan.getaran}
-          description={COPY.pengaturan.getaranBantuan}
-          checked={settings.haptics}
-          onChange={(checked) => updateSettings({ haptics: checked })}
-        />
-      ) : null}
+      <SwitchRow
+        label={COPY.pengaturan.getaran}
+        description={
+          hapticsSupported ? COPY.pengaturan.getaranBantuan : COPY.pengaturan.getaranTiada
+        }
+        checked={hapticsSupported && settings.haptics}
+        disabled={!hapticsSupported}
+        onChange={(checked) => updateSettings({ haptics: checked })}
+      />
 
       <ListRow label={COPY.pengaturan.petunjukGestur} description={COPY.pengaturan.petunjukGesturBantuan}>
         <button

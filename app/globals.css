@@ -508,6 +508,72 @@ dialog[open] > div {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Large touch targets                                                        */
+/* The accessibility switch must be felt on every screen, not only in a       */
+/* settings preview: each control grows to at least 48 × 48 px and the deck's */
+/* action bubbles get noticeably bigger. Switches keep their own shape.       */
+/* -------------------------------------------------------------------------- */
+
+[data-touch="besar"]
+  :where(
+    button:not([role="switch"]),
+    summary,
+    [role="button"],
+    [role="radio"],
+    [role="tab"],
+    [role="menuitem"]
+  ) {
+  min-height: 3rem;
+  min-width: 3rem;
+}
+
+[data-touch="besar"] [data-deck-action] {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+/* A quick close settles the card back instead of covering the deck. */
+@keyframes deck-land {
+  from {
+    opacity: 0.6;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.deck-land {
+  animation: deck-land 260ms var(--ease-out-strong) both;
+  transform-origin: 50% 40%;
+}
+
+/* The one-time swipe hint nudges left, then right, then settles. */
+@keyframes hint-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  22% {
+    transform: translateX(-14px);
+  }
+  44% {
+    transform: translateX(0);
+  }
+  68% {
+    transform: translateX(14px);
+  }
+  90% {
+    transform: translateX(0);
+  }
+}
+
+.hint-nudge {
+  animation: hint-nudge 1.8s var(--ease-out-strong) 300ms both;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Print                                                                      */
 /* -------------------------------------------------------------------------- */
 

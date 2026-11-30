@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { ListRow } from "@/components/ui/list-row";
 import { Segmented } from "@/components/ui/segmented";
 import { SwitchRow } from "@/components/ui/switch-row";
@@ -9,9 +10,27 @@ import { DEFAULT_SETTINGS } from "@/lib/types";
 
 const RATES = ["0.8", "1", "1.25", "1.5"];
 
+/** The sidebar only exists from `lg` up; smaller screens read the setting. */
+const SIDEBAR_QUERY = "(min-width: 1024px)";
+
+function subscribeSidebar(listener: () => void): () => void {
+  const query = window.matchMedia(SIDEBAR_QUERY);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+
+function getSidebar(): boolean {
+  return window.matchMedia(SIDEBAR_QUERY).matches;
+}
+
+function getSidebarOnServer(): boolean {
+  return true;
+}
+
 export function ReadingSection() {
   const COPY = useCopy();
   const settings = useSettings();
+  const hasSidebar = useSyncExternalStore(subscribeSidebar, getSidebar, getSidebarOnServer);
 
   return (
     <div>
@@ -23,8 +42,13 @@ export function ReadingSection() {
       />
       <SwitchRow
         label={COPY.pengaturan.daftarIsiDesktop}
-        description={COPY.pengaturan.daftarIsiDesktopBantuan}
+        description={
+          hasSidebar
+            ? COPY.pengaturan.daftarIsiDesktopBantuan
+            : COPY.pengaturan.daftarIsiDesktopSempit
+        }
         checked={settings.showTocDesktop}
+        disabled={!hasSidebar}
         onChange={(checked) => updateSettings({ showTocDesktop: checked })}
       />
       <SwitchRow

@@ -41,6 +41,12 @@ export function ExploreShell(): React.ReactElement | null {
   const active = pathname === "/";
   const mounted = useSyncExternalStore(subscribeMounted, getMounted, getMountedOnServer);
   const scrollY = useRef(0);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const cameFromReader = useRef(false);
+
+  useEffect(() => {
+    if (pathname.startsWith("/read/")) cameFromReader.current = true;
+  }, [pathname]);
 
   useEffect(() => {
     if (!active) return;
@@ -48,7 +54,20 @@ export function ExploreShell(): React.ReactElement | null {
     // Coming back to the deck must never leave the opening veil behind, and a
     // closing sheet lands on the card that is now on screen.
     endOpenTransition();
-    endCloseTransition();
+    const landedOnCard = endCloseTransition();
+
+    // A quick return arrives before the closing sheet is even visible; then
+    // the deck itself settles in instead of showing a blank sheet.
+    if (cameFromReader.current) {
+      cameFromReader.current = false;
+      const node = shellRef.current;
+      if (!landedOnCard && node) {
+        node.classList.remove("deck-land");
+        void node.offsetWidth;
+        node.classList.add("deck-land");
+        window.setTimeout(() => node.classList.remove("deck-land"), 420);
+      }
+    }
   }, [active]);
 
   useEffect(() => {
@@ -81,7 +100,7 @@ export function ExploreShell(): React.ReactElement | null {
   if (!mounted && !active) return null;
 
   return (
-    <div hidden={!active}>
+    <div ref={shellRef} hidden={!active}>
       <SessionProvider>
         <ExploreView active={active} />
       </SessionProvider>

@@ -6,10 +6,11 @@ import { resolveTheme } from "@/lib/theme";
 
 /**
  * Loads persisted settings after hydration and mirrors them onto `<html>`:
- * the resolved theme and the motion preference. Renders nothing.
+ * the resolved theme, the motion preference and the touch-target size.
+ * Renders nothing.
  */
 export function StoreBridge(): null {
-  const { theme, motion, uiLang } = useSettings();
+  const { theme, motion, uiLang, touchTarget } = useSettings();
 
   useEffect(() => {
     hydrateStore();
@@ -28,6 +29,10 @@ export function StoreBridge(): null {
   useEffect(() => {
     document.documentElement.setAttribute("data-motion", motion);
   }, [motion]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-touch", touchTarget);
+  }, [touchTarget]);
 
   useEffect(() => {
     document.documentElement.lang = uiLang;

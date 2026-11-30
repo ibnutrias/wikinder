@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { CardStack } from "@/components/deck/card-stack";
 import { DeckActions } from "@/components/deck/deck-actions";
 import { DeckError, DeckSkeleton } from "@/components/deck/deck-states";
@@ -13,7 +14,7 @@ import { Wordmark } from "@/components/wordmark";
 import { useCopy } from "@/lib/i18n";
 import { useMotionEnabled } from "@/lib/motion";
 import { beginOpenTransition } from "@/lib/open-veil";
-import { useSettings } from "@/lib/store";
+import { updateSettings, useSettings } from "@/lib/store";
 import { showToast } from "@/lib/toast";
 import { useResolvedTheme } from "@/lib/use-resolved-theme";
 
@@ -50,7 +51,7 @@ export function ExploreView({ active = true }: { active?: boolean }): React.Reac
   const undoLabel = COPY.umum.urungkan;
   const router = useRouter();
   const session = useSession();
-  const { haptics } = useSettings();
+  const { haptics, gestureHint } = useSettings();
   const theme = useResolvedTheme();
   const reduceMotion = !useMotionEnabled();
   const cardRef = useRef<SwipeCardHandle | null>(null);
@@ -66,8 +67,14 @@ export function ExploreView({ active = true }: { active?: boolean }): React.Reac
 
   const { status, current, save, skip, undo, hideCurrent: hideCardNow, total } = session;
 
+  /** The coach mark is a one-shot: any real use of the deck retires it. */
+  const dismissHint = useCallback(() => {
+    if (gestureHint) updateSettings({ gestureHint: false });
+  }, [gestureHint]);
+
   const commit = useCallback(
     (direction: SwipeDirection) => {
+      dismissHint();
       vibrate();
       if (direction === "save") {
         save();
@@ -85,7 +92,7 @@ export function ExploreView({ active = true }: { active?: boolean }): React.Reac
         });
       }
     },
-    [save, skip, undo, vibrate, savedLabel, skippedLabel, undoLabel],
+    [save, skip, undo, vibrate, dismissHint, savedLabel, skippedLabel, undoLabel],
   );
 
   const requestAction = useCallback(
@@ -98,11 +105,12 @@ export function ExploreView({ active = true }: { active?: boolean }): React.Reac
 
   const openReader = useCallback(() => {
     if (!current) return;
+    dismissHint();
     vibrate();
     // The page grows out of the card while the reader route loads.
     beginOpenTransition(document.querySelector("[data-open-source]"), !reduceMotion);
     router.push(`/read/${current.lang}/${current.pageId}`);
-  }, [router, current, vibrate, reduceMotion]);
+  }, [router, current, vibrate, reduceMotion, dismissHint]);
 
   const hideCurrent = useCallback(() => {
     if (!current) return;
@@ -220,6 +228,21 @@ export function ExploreView({ active = true }: { active?: boolean }): React.Reac
         ) : (
           <DeckSkeleton />
         )}
+
+        {gestureHint && showDeck ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-8"
+          >
+            <p className="hint-nudge flex items-center gap-2 rounded-full border border-hairline bg-base-200/95 px-3 py-1.5 t-12 font-medium text-muted shadow-float">
+              <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" className="text-base-content" />
+              {COPY.deck.aksi.lewati}
+              <span className="text-hairline">•</span>
+              {COPY.deck.aksi.simpan}
+              <ArrowRight size={14} strokeWidth={2} aria-hidden="true" className="text-primary" />
+            </p>
+          </div>
+        ) : null}
       </div>
 
       <DeckActions

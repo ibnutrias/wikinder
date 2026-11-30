@@ -259,7 +259,9 @@ export function ReaderView({
 
   /** Leaving the article pulls the page back into the card it came from. */
   const closeReader = useCallback(() => {
-    beginCloseTransition();
+    // Only pull the page back into a card when there is a card behind it;
+    // otherwise (a deep link, for example) the reader is simply left.
+    if (document.querySelector("[data-open-source]")) beginCloseTransition();
     if (window.history.length > 1) router.back();
     else router.push("/");
   }, [router]);
@@ -352,7 +354,7 @@ export function ReaderView({
   const hide = useCallback(() => {
     hideCard(article.pageId);
     showToast({ message: hiddenLabel });
-    beginCloseTransition();
+    if (document.querySelector("[data-open-source]")) beginCloseTransition();
     router.push("/");
   }, [article.pageId, router, hiddenLabel]);
 

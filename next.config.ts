@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // be added with DEV_ORIGINS="192.168.1.20,my-laptop.local".
   allowedDevOrigins: [
     "192.168.11.183",
+    "127.0.0.1",
+    "localhost",
+    "0.0.0.0",
     ...(process.env.DEV_ORIGINS?.split(",")
       .map((origin) => origin.trim())
       .filter(Boolean) ?? []),
